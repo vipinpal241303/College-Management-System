@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>College Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body{
+            margin:0;
+            font-family: Arial, sans-serif;
+            background:#1f6ee5;
+        }
+
+        .center{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            height:100vh;
+        }
+
+        .card{
+            background:rgb(11, 197, 150);
+            padding:30px;
+            width:300px;
+            text-align:center;
+            box-shadow:0 0 10px gray;
+            border-radius:12px;
+        }
+
+        input{
+            width:90%;
+            padding:8px;
+            margin:5px;
+        }
+
+        button{
+            padding:8px 12px;
+            background:#007bff;
+            color:white;
+            border:none;
+            cursor:pointer;
+            margin-top:5px;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+        .navbar{
+            background:#343a40;
+            color:white;
+            padding:10px 20px;
+            display:flex;
+            justify-content:space-between;
+        }
+
+        .container{
+            padding:20px;
+        }
+
+        .section{
+            background:white;
+            padding:15px;
+            margin-bottom:20px;
+            border-radius:8px;
+        }
+
+        table{
+            width:100%;
+            margin-top:10px;
+            border-collapse:collapse;
+        }
+
+        table, th, td{
+            border:1px solid #ddd;
+        }
+
+        th, td{
+            padding:8px;
+            text-align:center;
+        }
+
+        ul{
+            list-style:none;
+            padding:0;
+        }
+
+        ul li{
+            background:#e9ecef;
+            margin:5px 0;
+            padding:8px;
+            border-radius:4px;
+        }
+
+        #dashboard{
+            display:none;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="center">
+    <div class="card">
+        <h2>College Management Login</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p style="font-size:12px;color:rgb(5, 44, 20);">
+            Username: admin | Password: 1234
+        </p>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+    <div class="navbar">
+        <h2>College Dashboard</h2>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+
+        <!-- STUDENT SECTION -->
+        <div class="section">
+            <h3>Student Management</h3>
+            <input type="text" id="sname" placeholder="Student Name">
+            <input type="text" id="sroll" placeholder="Roll Number">
+            <button onclick="addStudent()">Add Student</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Roll</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="studentList"></tbody>
+            </table>
+        </div>
+
+        <!-- TEACHER SECTION -->
+        <div class="section">
+            <h3>Teacher Management</h3>
+            <input type="text" id="tname" placeholder="Teacher Name">
+            <input type="text" id="tsubject" placeholder="Subject">
+            <button onclick="addTeacher()">Add Teacher</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Subject</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="teacherList"></tbody>
+            </table>
+        </div>
+
+        <!-- COURSE SECTION -->
+        <div class="section">
+            <h3>Courses Offered</h3>
+            <ul id="courseList"></ul>
+        </div>
+
+        <!-- ATTENDANCE SECTION -->
+        <div class="section">
+            <h3>Attendance (Demo)</h3>
+            <input type="text" id="attendanceName" placeholder="Student Name">
+            <select id="attendanceStatus">
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+            </select>
+            <button onclick="markAttendance()">Mark</button>
+
+            <ul id="attendanceList"></ul>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+function login(){
+    let user=document.getElementById("username").value;
+    let pass=document.getElementById("password").value;
+
+    if(user==="admin" && pass==="1234"){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("dashboard").style.display="block";
+        loadAll();
+    }else{
+        alert("Invalid Login");
+    }
+}
+
+function logout(){
+    location.reload();
+}
+
+/* STUDENTS */
+
+function addStudent(){
+    let name=document.getElementById("sname").value;
+    let roll=document.getElementById("sroll").value;
+
+    if(!name || !roll){
+        alert("Fill all fields");
+        return;
+    }
+
+    let students=JSON.parse(localStorage.getItem("students"))||[];
+    students.push({name,roll});
+    localStorage.setItem("students",JSON.stringify(students));
+    loadStudents();
+}
+
+function deleteStudent(index){
+    let students=JSON.parse(localStorage.getItem("students"));
+    students.splice(index,1);
+    localStorage.setItem("students",JSON.stringify(students));
+    loadStudents();
+}
+
+function loadStudents(){
+    let students=JSON.parse(localStorage.getItem("students"))||[];
+    let list=document.getElementById("studentList");
+    list.innerHTML="";
+
+    students.forEach((s,index)=>{
+        list.innerHTML+=`
+        <tr>
+            <td>${s.name}</td>
+            <td>${s.roll}</td>
+            <td><button onclick="deleteStudent(${index})">Delete</button></td>
+        </tr>`;
+    });
+}
+
+/* TEACHERS */
+
+function addTeacher(){
+    let name=document.getElementById("tname").value;
+    let subject=document.getElementById("tsubject").value;
+
+    if(!name || !subject){
+        alert("Fill all fields");
+        return;
+    }
+
+    let teachers=JSON.parse(localStorage.getItem("teachers"))||[];
+    teachers.push({name,subject});
+    localStorage.setItem("teachers",JSON.stringify(teachers));
+    loadTeachers();
+}
+
+function deleteTeacher(index){
+    let teachers=JSON.parse(localStorage.getItem("teachers"));
+    teachers.splice(index,1);
+    localStorage.setItem("teachers",JSON.stringify(teachers));
+    loadTeachers();
+}
+
+function loadTeachers(){
+    let teachers=JSON.parse(localStorage.getItem("teachers"))||[];
+    let list=document.getElementById("teacherList");
+    list.innerHTML="";
+
+    teachers.forEach((t,index)=>{
+        list.innerHTML+=`
+        <tr>
+            <td>${t.name}</td>
+            <td>${t.subject}</td>
+            <td><button onclick="deleteTeacher(${index})">Delete</button></td>
+        </tr>`;
+    });
+}
+
+/* COURSES */
+
+function loadCourses(){
+    let courses=["BCA","BBA","B.Tech","MBA","MCA"];
+    let list=document.getElementById("courseList");
+    list.innerHTML="";
+    courses.forEach(course=>{
+        list.innerHTML+=`<li>${course}</li>`;
+    });
+}
+
+/* ATTENDANCE */
+
+function markAttendance(){
+    let name=document.getElementById("attendanceName").value;
+    let status=document.getElementById("attendanceStatus").value;
+
+    if(!name){
+        alert("Enter student name");
+        return;
+    }
+
+    let attendance=JSON.parse(localStorage.getItem("attendance"))||[];
+    attendance.push({name,status});
+    localStorage.setItem("attendance",JSON.stringify(attendance));
+    loadAttendance();
+}
+
+function loadAttendance(){
+    let attendance=JSON.parse(localStorage.getItem("attendance"))||[];
+    let list=document.getElementById("attendanceList");
+    list.innerHTML="";
+
+    attendance.forEach(a=>{
+        list.innerHTML+=`<li>${a.name} - ${a.status}</li>`;
+    });
+}
+
+/* LOAD ALL */
+
+function loadAll(){
+    loadStudents();
+    loadTeachers();
+    loadCourses();
+    loadAttendance();
+}
+
+</script>
+
+</body>
+</html>
